@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2026 Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -117,7 +117,8 @@ func (b CprjBuilder) build() error {
 		return err
 	}
 
-	_ = utils.UpdateEnvVars(vars.BinPath, vars.EtcPath)
+	env := utils.UpdateEnvVars(vars.BinPath, vars.EtcPath)
+	vars.EtcPath = env.CompilerRoot
 
 	if b.Options.Rebuild {
 		err = b.clean(dirs, vars)
@@ -226,12 +227,6 @@ func (b CprjBuilder) build() error {
 
 	args = []string{"-G", b.Options.Generator, "-S", dirs.IntDir, "-B", dirs.IntDir}
 	if b.Options.Debug {
-		args = append(args, "-Wdev")
-	} else {
-		args = append(args, "-Wno-dev")
-	}
-
-	if b.Options.Debug {
 		log.Debug("cmake configuration command: " + vars.CmakeBin + " " + strings.Join(args, " "))
 	}
 
@@ -249,7 +244,7 @@ func (b CprjBuilder) build() error {
 	if b.Options.Target != "" {
 		args = append(args, "--target", b.Options.Target)
 	}
-	if b.Options.Debug || b.Options.Verbose {
+	if b.Options.Debug || b.Options.BuildCommands || b.Options.Verbose {
 		args = append(args, "--verbose")
 	}
 

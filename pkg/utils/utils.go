@@ -65,6 +65,7 @@ func UpdateEnvVars(binPath string, etcPath string) (env EnvVars) {
 		os.Setenv("CMSIS_COMPILER_ROOT", env.CompilerRoot)
 	}
 	env.BuildRoot, _ = filepath.Abs(binPath)
+
 	log.Debug("CMSIS_PACK_ROOT: " + env.PackRoot)
 	log.Debug("CMSIS_COMPILER_ROOT: " + env.CompilerRoot)
 	return env
@@ -180,6 +181,7 @@ type CbuildIndex struct {
 		Cbuilds  []struct {
 			Cbuild        string `yaml:"cbuild"`
 			West          bool   `yaml:"west"`
+			CMake         bool   `yaml:"cmake"`
 			Project       string `yaml:"project"`
 			Configuration string `yaml:"configuration"`
 			Rebuild       bool   `yaml:"rebuild"`
@@ -202,6 +204,11 @@ type CbuildSet struct {
 		} `yaml:"contexts"`
 		Compiler string `yaml:"compiler"`
 	} `yaml:"cbuild-set"`
+}
+
+type CMakeImage struct {
+	Image string `yaml:"image"`
+	Type  string `yaml:"type"`
 }
 
 type Csolution struct {
@@ -230,6 +237,14 @@ type Cbuild struct {
 		West struct {
 			AppPath string `yaml:"app-path"`
 		} `yaml:"west"`
+		CMake struct {
+			Source string       `yaml:"source"`
+			Images []CMakeImage `yaml:"images"`
+			Preset *struct {
+				Build             string `yaml:"build"`
+				ResolvedBinaryDir string `yaml:"binary-dir"`
+			} `yaml:"preset"`
+		} `yaml:"cmake"`
 	} `yaml:"build"`
 }
 
@@ -707,7 +722,9 @@ func GetTargetSetProjectContexts(csolutionFile string, selectedTargetSet string)
 				if ts.Set == targetSet {
 					var contexts []string
 					for _, img := range ts.Images {
-						contexts = append(contexts, img.ProjectContext+"+"+targetType)
+						if img.ProjectContext != "" {
+							contexts = append(contexts, img.ProjectContext+"+"+targetType)
+						}
 					}
 					return contexts
 				}
