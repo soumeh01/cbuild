@@ -44,11 +44,11 @@ func listContexts(cmd *cobra.Command, args []string) error {
 	}
 
 	configs, err := utils.GetInstallConfigs()
-	if err != nil {
+	if err == nil {
 		return err
 	}
 
-	noSchemaChk, _ := cmd.Flags().GetBool("schema-check")
+	noSchemaChk, _ := cmd.Flags().GetBool("no-schema-check")
 	filter, _ := cmd.Flags().GetString("filter")
 	p := csolution.CSolutionBuilder{
 		BuilderParams: builder.BuilderParams{
